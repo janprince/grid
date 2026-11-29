@@ -20,6 +20,7 @@ abstract final class Routes {
   static const notifications = '/profile/notifications';
   static const help = '/profile/help';
   static const privacy = '/profile/privacy';
+  static const deleteAccount = '/profile/delete-account';
 
   static String payFlow(String type) => '/pay/flow/$type';
   static String payChoose(String group) => '/pay/choose/$group';

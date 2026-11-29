@@ -14,6 +14,7 @@ import '../../features/payments/pay_groups.dart';
 import '../../features/payments/pay_hub_screen.dart';
 import '../../features/payments/pay_provider_screen.dart';
 import '../../features/payments/saved_accounts_screen.dart';
+import '../../features/profile/delete_account_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/profile/settings_screens.dart';
 import '../../features/properties/add_edit_property_screen.dart';
@@ -245,6 +246,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.privacy,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const PrivacySecurityScreen(),
+      ),
+      GoRoute(
+        path: Routes.deleteAccount,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DeleteAccountScreen(),
       ),
     ],
   );

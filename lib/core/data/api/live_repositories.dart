@@ -105,6 +105,12 @@ class LiveAuthApi implements AuthApi {
     }
     await _sessions.clear();
   }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _client.delete<void>('/consumers/me');
+    await _sessions.clear();
+  }
 }
 
 class LivePropertiesApi implements PropertiesApi {

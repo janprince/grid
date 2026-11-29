@@ -42,9 +42,12 @@ final Random _rng = Random();
 String _ref(String prefix) => '$prefix-${1000 + _rng.nextInt(9000)}';
 
 class FakeAuthApi implements AuthApi {
-  FakeAuthApi(this._prefs);
+  FakeAuthApi(this._prefs, {this.deletionBlockedBy = const []});
 
   final AppPrefs _prefs;
+
+  /// Reasons the server gives for refusing to delete the account yet.
+  final List<String> deletionBlockedBy;
 
   /// The test OTP, echoed back as [OtpChallenge.developmentCode].
   static const String demoCode = '123456';
@@ -111,6 +114,19 @@ class FakeAuthApi implements AuthApi {
 
   @override
   Future<void> signOut() => _prefs.clearSession();
+
+  @override
+  Future<void> deleteAccount() async {
+    if (deletionBlockedBy.isNotEmpty) {
+      throw ApiException(
+        code: 'account.deletion_blocked',
+        message: deletionBlockedBy.first,
+        statusCode: 409,
+        detail: {'reasons': deletionBlockedBy},
+      );
+    }
+    await _prefs.clearSession();
+  }
 }
 
 /// In-memory homes and saved accounts that follow the server's rules

@@ -12,6 +12,7 @@ import 'support/fakes.dart';
 Future<ProviderScope> _app({
   required Map<String, Object> prefs,
   FakeBillPaymentsApi? bills,
+  List<String> deletionBlockedBy = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
@@ -20,7 +21,12 @@ Future<ProviderScope> _app({
     overrides: [
       sharedPrefsProvider.overrideWithValue(sharedPrefs),
       // The widget tests run on in-memory fakes, never the network.
-      authApiProvider.overrideWithValue(FakeAuthApi(AppPrefs(sharedPrefs))),
+      authApiProvider.overrideWithValue(
+        FakeAuthApi(
+          AppPrefs(sharedPrefs),
+          deletionBlockedBy: deletionBlockedBy,
+        ),
+      ),
       propertiesApiProvider.overrideWithValue(homes),
       utilityAccountsApiProvider.overrideWithValue(
         FakeUtilityAccountsApi(homes),
@@ -362,5 +368,66 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Where is the job?'), findsOneWidget);
     expect(find.text('Step 1 of 4'), findsOneWidget);
+  });
+
+  group('deleting the account', () {
+    const signedIn = {
+      'onboarding_done': true,
+      'logged_in': true,
+      'user_name': 'Kwame Mensah',
+      'user_phone': '+233551234567',
+    };
+
+    Future<void> openDeleteAccount(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Profile'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.scrollUntilVisible(
+        find.text('GRID · Version 0.1'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your GRID account'), findsOneWidget);
+      await tester.tap(find.text('Delete my account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsOneWidget);
+      await tester.tap(find.text('Delete account').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('signs out once the account is deleted', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(await _app(prefs: signedIn));
+      await openDeleteAccount(tester);
+      expect(find.text('Welcome to GRID'), findsOneWidget);
+    });
+
+    testWidgets('says what to finish first when it has to wait', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        await _app(
+          prefs: signedIn,
+          deletionBlockedBy: const [
+            'You have a booking in progress. Cancel it or wait until it’s done.',
+          ],
+        ),
+      );
+      await openDeleteAccount(tester);
+      expect(
+        find.text(
+          'You have a booking in progress. Cancel it or wait until it’s done.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Delete my account'), findsOneWidget);
+    });
   });
 }

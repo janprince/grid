@@ -133,6 +133,12 @@ class SessionNotifier extends Notifier<SessionState> {
     await ref.read(authApiProvider).signOut();
     state = const SessionState(status: AuthStatus.loggedOut);
   }
+
+  /// Deletes the account for good; on success the person is signed out.
+  Future<void> deleteAccount() async {
+    await ref.read(authApiProvider).deleteAccount();
+    state = const SessionState(status: AuthStatus.loggedOut);
+  }
 }
 
 final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(

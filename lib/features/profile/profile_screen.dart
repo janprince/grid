@@ -110,6 +110,12 @@ class ProfileScreen extends ConsumerWidget {
                           danger: true,
                           onTap: () => _logout(context, ref),
                         ),
+                        MenuRow(
+                          icon: Icons.person_remove_outlined,
+                          label: 'Delete account',
+                          danger: true,
+                          onTap: () => context.push(Routes.deleteAccount),
+                        ),
                       ],
                     ),
                     Gaps.xl,

@@ -43,6 +43,11 @@ abstract interface class AuthApi {
   });
 
   Future<void> signOut();
+
+  /// Deletes the account (shared with GRID Pro) and signs out. Throws
+  /// `account.deletion_blocked` with `detail.reasons` while something is
+  /// still under way.
+  Future<void> deleteAccount();
 }
 
 /// The signed-in person's homes. The server owns which one is primary.
