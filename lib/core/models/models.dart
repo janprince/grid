@@ -3,6 +3,7 @@ export 'bill_payment.dart';
 export 'payment.dart';
 export 'property.dart';
 export 'reminder.dart';
+export 'service_area.dart';
 export 'service_catalogue.dart';
 export 'service_request.dart';
 export 'user.dart';

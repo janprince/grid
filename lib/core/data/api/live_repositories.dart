@@ -369,6 +369,29 @@ class LiveServicesApi implements ServicesApi {
   final ApiClient _client;
 
   @override
+  Future<List<ServiceArea>> areas() async {
+    final data = await _client.get<List<dynamic>>('/service-areas');
+    return [
+      for (final row in data.cast<Map<String, dynamic>>())
+        ServiceArea.fromJson(row),
+    ];
+  }
+
+  @override
+  Future<AreaMatch> locate(double latitude, double longitude) async {
+    final data = await _client.get<Map<String, dynamic>>(
+      '/service-areas/locate',
+      query: {'latitude': latitude, 'longitude': longitude},
+    );
+    final area = data['area'];
+    return AreaMatch(
+      served: data['served'] as bool? ?? false,
+      area: area is Map<String, dynamic> ? ServiceArea.fromJson(area) : null,
+      distanceKm: (data['distanceKm'] as num?)?.toDouble(),
+    );
+  }
+
+  @override
   Future<ServiceCatalogue> catalogue() async {
     final data = await _client.get<Map<String, dynamic>>('/service-catalogue');
     return ServiceCatalogue(

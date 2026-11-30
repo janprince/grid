@@ -4,6 +4,7 @@ import 'package:grid/core/data/api/api_exception.dart';
 import 'package:grid/core/data/app_prefs.dart';
 import 'package:grid/core/data/repositories.dart';
 import 'package:grid/core/models/models.dart';
+import 'package:grid/core/utils/device_location.dart';
 
 /// In-memory stand-ins for the GRID API, for widget tests only. The app itself
 /// always talks to the live API.
@@ -496,6 +497,53 @@ const fakeCatalogue = ServiceCatalogue(
   ],
 );
 
+const fakeAreas = [
+  ServiceArea(
+    id: 'a-east-legon',
+    name: 'East Legon',
+    region: 'Greater Accra',
+    latitude: 5.635,
+    longitude: -0.157,
+    radiusKm: 3.5,
+  ),
+  ServiceArea(
+    id: 'a-kwabenya',
+    name: 'Kwabenya',
+    region: 'Greater Accra',
+    latitude: 5.6817,
+    longitude: -0.2394,
+    radiusKm: 3,
+  ),
+  ServiceArea(
+    id: 'a-madina',
+    name: 'Madina',
+    region: 'Greater Accra',
+    latitude: 5.683,
+    longitude: -0.166,
+    radiusKm: 3,
+  ),
+  ServiceArea(
+    id: 'a-ahodwo',
+    name: 'Ahodwo',
+    region: 'Ashanti',
+    latitude: 6.666,
+    longitude: -1.627,
+    radiusKm: 2.5,
+  ),
+];
+
+/// Stands in for the phone's GPS.
+class FakeDeviceLocation extends DeviceLocation {
+  const FakeDeviceLocation(this.latitude, this.longitude);
+
+  final double latitude;
+  final double longitude;
+
+  @override
+  Future<({double latitude, double longitude})> current() async =>
+      (latitude: latitude, longitude: longitude);
+}
+
 /// Books instantly and reports the payment as approved, so flows reach the
 /// booking page without a phone.
 class FakeServicesApi implements ServicesApi {
@@ -503,6 +551,21 @@ class FakeServicesApi implements ServicesApi {
 
   @override
   Future<ServiceCatalogue> catalogue() async => fakeCatalogue;
+
+  @override
+  Future<List<ServiceArea>> areas() async => fakeAreas;
+
+  /// Anything near Kwabenya is Kwabenya; anywhere else isn't served.
+  @override
+  Future<AreaMatch> locate(double latitude, double longitude) async {
+    final kwabenya = fakeAreas.firstWhere((a) => a.name == 'Kwabenya');
+    final near =
+        (latitude - kwabenya.latitude).abs() < 0.03 &&
+        (longitude - kwabenya.longitude).abs() < 0.03;
+    return near
+        ? AreaMatch(served: true, area: kwabenya, distanceKm: 0.4)
+        : const AreaMatch(served: false);
+  }
 
   @override
   Future<ServiceAvailability> availability({

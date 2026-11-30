@@ -113,6 +113,12 @@ abstract interface class ServicesApi {
   /// What can be booked, with GRID's prices. Needs no sign-in.
   Future<ServiceCatalogue> catalogue();
 
+  /// The neighbourhoods GRID serves. Needs no sign-in.
+  Future<List<ServiceArea>> areas();
+
+  /// Which served area a location is in, if any.
+  Future<AreaMatch> locate(double latitude, double longitude);
+
   /// Whether a home is served for a service and which hours on [date] have
   /// a professional nearby.
   Future<ServiceAvailability> availability({
