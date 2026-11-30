@@ -125,6 +125,14 @@ class _PaymentFlowScreenState extends ConsumerState<PaymentFlowScreen> {
       _selectedAccount?.accountNumber ??
       _numberCtrl.text.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
 
+  /// Who an airtime or data number is registered to, as the network has it
+  /// ("Ama Mensah"); empty when it isn't known or the number is your own.
+  String get _registeredName {
+    if (!type.isPhoneAccount) return '';
+    final name = _lookup?.customerName.trim() ?? '';
+    return name.isEmpty ? '' : _titleCase(name);
+  }
+
   /// Who the person is paying, in the words they'd use.
   String get _recipientName {
     final saved = _selectedAccount;
@@ -133,7 +141,9 @@ class _PaymentFlowScreenState extends ConsumerState<PaymentFlowScreen> {
         return name.trim();
       }
       if (saved != null) return saved.nickname;
-      return _useMyNumber ? 'My number' : '${_network?.label ?? ''} number';
+      if (_useMyNumber) return 'My number';
+      if (_registeredName.isNotEmpty) return _registeredName;
+      return '${_network?.label ?? ''} number';
     }
     final name = _lookup?.customerName.trim() ?? '';
     if (name.isNotEmpty) return name;
@@ -332,6 +342,7 @@ class _PaymentFlowScreenState extends ConsumerState<PaymentFlowScreen> {
             ('Recipient', Fmt.ghanaPhone(_accountNumber)),
             if (_contactName != null || _selectedAccount != null)
               ('Name', _recipientName),
+            if (_registeredName.isNotEmpty) ('Registered to', _registeredName),
             ('Network', _network?.label ?? ''),
           ] else ...[
             (type.accountLabel, lookup?.accountNumber ?? _accountNumber),
@@ -568,6 +579,10 @@ class _PaymentFlowScreenState extends ConsumerState<PaymentFlowScreen> {
               network: _network,
               name: _recipientName,
               number: lookup?.accountNumber ?? _accountNumber,
+              registeredName:
+                  _registeredName.isEmpty || _registeredName == _recipientName
+                  ? null
+                  : _registeredName,
               onTap: _back,
             ),
       action: _step == 1 && type.isPlanBased

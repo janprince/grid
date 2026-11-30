@@ -26,9 +26,7 @@ class PhoneServiceMark extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: CustomPaint(
-          painter: _PhoneServicePainter(
-            data: type == UtilityType.dataBundle,
-          ),
+          painter: _PhoneServicePainter(data: type == UtilityType.dataBundle),
         ),
       ),
     );

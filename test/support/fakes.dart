@@ -287,8 +287,12 @@ class FakeBillPaymentsApi implements BillPaymentsApi {
           target.accountNumber ??
           target.phoneNumber ??
           '',
-      customerName: type.isPhoneAccount ? '' : 'Test Customer',
-      nameConfirmed: !type.isPhoneAccount,
+      // Airtime and data: the network knows one test number's owner.
+      customerName: type.isPhoneAccount
+          ? (target.accountNumber == '0244000111' ? 'AMA MENSAH' : '')
+          : 'Test Customer',
+      nameConfirmed:
+          !type.isPhoneAccount || target.accountNumber == '0244000111',
       bundles: [
         if (type == UtilityType.dataBundle) ...const [
           BillBundle(value: 'bundle-1', label: '1 GB', amount: 10),
