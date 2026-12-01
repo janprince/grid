@@ -33,6 +33,7 @@ flutter:
     - assets/images/services/icons/
     - assets/images/services/3d/
     - assets/images/billers/
+    - assets/images/pay_shortcuts/
 
   # Public Sans is bundled rather than fetched at runtime: it is a
   # civic-infrastructure typeface for a civic-infrastructure app, and the

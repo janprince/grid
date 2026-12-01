@@ -125,6 +125,47 @@ void main() {
     expect(find.text('Book a service'), findsOneWidget);
   });
 
+  testWidgets('dashboard shows category artwork and opens TV and Fibre', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(520, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      await _app(
+        prefs: {
+          'onboarding_done': true,
+          'logged_in': true,
+          'user_name': 'Kwame Mensah',
+          'user_phone': '+233551234567',
+        },
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    for (final icon in ['tv', 'airtime', 'data', 'fibre']) {
+      expect(
+        find.image(AssetImage('assets/images/pay_shortcuts/$icon.webp')),
+        findsOneWidget,
+      );
+    }
+
+    await tester.tap(find.text('Pay TV'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select a TV provider'), findsOneWidget);
+    expect(find.text('DStv'), findsOneWidget);
+    expect(find.text('GOtv'), findsOneWidget);
+    expect(find.text('StarTimes'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fibre'));
+    await tester.pumpAndSettle();
+    expect(find.text('Broadband top-up'), findsOneWidget);
+  });
+
   testWidgets('ECG purchase golden path completes with a receipt', (
     tester,
   ) async {
