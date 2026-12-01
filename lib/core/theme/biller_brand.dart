@@ -39,7 +39,7 @@ class BillerBrand {
 
   static const _ecgAmber = Color(0xFFF5A623);
   static const _waterBlue = Color(0xFF0B7BC1);
-  static const _dstvBlue = Color(0xFF00508F);
+  static const _dstvBlue = Color(0xFF0099DC);
   static const _gotvGreen = Color(0xFF018A3A);
   static const _starOrange = Color(0xFFE8500E);
   static const _mtnYellow = Color(0xFFFFCB05);
@@ -63,7 +63,7 @@ class BillerBrand {
     UtilityType.dstv: BillerBrand(
       color: _dstvBlue,
       onColor: Colors.white,
-      tint: Color(0xFFE2EAF7),
+      tint: Color(0xFFE0F2FB),
       asset: 'dstv.webp',
     ),
     UtilityType.gotv: BillerBrand(
