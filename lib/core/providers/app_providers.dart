@@ -1,3 +1,4 @@
+import '../utils/device_location.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -49,6 +50,17 @@ final billPaymentsApiProvider = Provider<BillPaymentsApi>(
 
 final servicesApiProvider = Provider<ServicesApi>(
   (ref) => LiveServicesApi(ref.watch(apiClientProvider)),
+);
+
+/// The neighbourhoods GRID serves, for the home form's area picker.
+final serviceAreasProvider = FutureProvider<List<ServiceArea>>(
+  retry: (retryCount, error) => null,
+  (ref) => ref.watch(servicesApiProvider).areas(),
+);
+
+/// Where the phone is. A provider so tests can stand in for the GPS.
+final deviceLocationProvider = Provider<DeviceLocation>(
+  (ref) => const DeviceLocation(),
 );
 
 /// What can be booked. Failing loads surface at once so screens can offer a

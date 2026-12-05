@@ -7,8 +7,10 @@ import '../../core/models/models.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/device_location.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/widgets.dart';
+import 'widgets/area_picker_sheet.dart';
 
 class AddEditPropertyScreen extends ConsumerStatefulWidget {
   const AddEditPropertyScreen({super.key, this.propertyId});
@@ -33,6 +35,16 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   late final _addressCtrl = TextEditingController(text: _existing?.address);
   late PropertyKind _kind = _existing?.kind ?? PropertyKind.house;
   late bool _isPrimary = _existing?.isPrimary ?? false;
+
+  // Where the home is, from "Use my current location". Kept while the area
+  // is the one the location gave; choosing another area drops it.
+  late double? _latitude = _existing?.latitude;
+  late double? _longitude = _existing?.longitude;
+  String? _locatedArea;
+  bool _locating = false;
+  String? _locationNote;
+  bool _locationIsProblem = false;
+  bool _offerSettings = false;
 
   @override
   void dispose() {
@@ -67,17 +79,24 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             city: _cityCtrl.text.trim(),
             address: _addressCtrl.text.trim(),
             kind: _kind,
+            latitude: _latitude,
+            longitude: _longitude,
           ),
           makePrimary: _isPrimary,
         );
       } else {
         await notifier.save(
-          existing.copyWith(
+          Property(
+            id: existing.id,
             nickname: _nicknameCtrl.text.trim(),
             area: _areaCtrl.text.trim(),
             city: _cityCtrl.text.trim(),
             address: _addressCtrl.text.trim(),
             kind: _kind,
+            isPrimary: existing.isPrimary,
+            ghanaPostGps: existing.ghanaPostGps,
+            latitude: _latitude,
+            longitude: _longitude,
           ),
           makePrimary: _isPrimary,
         );
@@ -91,6 +110,75 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         _error = _fieldErrors.isEmpty ? errorMessage(error) : null;
       });
     }
+  }
+
+  /// Reads the phone's location, saves it with the home and fills in the
+  /// area GRID serves there.
+  Future<void> _useLocation() async {
+    setState(() {
+      _locating = true;
+      _locationNote = null;
+      _offerSettings = false;
+    });
+    try {
+      final here = await ref.read(deviceLocationProvider).current();
+      final match = await ref
+          .read(servicesApiProvider)
+          .locate(here.latitude, here.longitude);
+      if (!mounted) return;
+      setState(() {
+        _latitude = here.latitude;
+        _longitude = here.longitude;
+        final area = match.area;
+        if (match.served && area != null) {
+          _areaCtrl.text = area.name;
+          _locatedArea = area.name;
+          if (_cityCtrl.text.trim().isEmpty) _cityCtrl.text = area.city;
+          _locationNote = 'Location saved. This home is in ${area.name}.';
+          _locationIsProblem = false;
+        } else {
+          _locatedArea = null;
+          _locationNote =
+              'Location saved. GRID doesn’t book services here yet, but you '
+              'can still pay bills for this home.';
+          _locationIsProblem = true;
+        }
+      });
+    } on LocationProblem catch (problem) {
+      if (!mounted) return;
+      setState(() {
+        _locationNote = problem.message;
+        _locationIsProblem = true;
+        _offerSettings = problem.openSettings;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _locationNote = errorMessage(error);
+        _locationIsProblem = true;
+      });
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  Future<void> _pickArea() async {
+    final choice = await showAreaPicker(context, current: _areaCtrl.text);
+    if (choice == null || !mounted) return;
+    setState(() {
+      _areaCtrl.text = choice.name;
+      final area = choice.area;
+      if (area != null && _cityCtrl.text.trim().isEmpty) {
+        _cityCtrl.text = area.city;
+      }
+      // A different area than the location gave: the saved point is wrong now.
+      if (choice.name != _locatedArea) {
+        _latitude = null;
+        _longitude = null;
+        _locatedArea = null;
+        _locationNote = null;
+      }
+    });
   }
 
   Future<void> _delete() async {
@@ -178,6 +266,38 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                   ),
                 ),
                 Gaps.xl,
+                OutlinedButton.icon(
+                  onPressed: _locating || _saving ? null : _useLocation,
+                  icon: _locating
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location_rounded, size: 19),
+                  label: Text(
+                    _locating
+                        ? 'Finding your location…'
+                        : _latitude != null
+                        ? 'Update location'
+                        : 'Use my current location',
+                  ),
+                ),
+                if (_locationNote case final note?) ...[
+                  Gaps.sm,
+                  _locationIsProblem
+                      ? InfoBanner.warning(message: note)
+                      : InfoBanner(
+                          message: note,
+                          icon: Icons.check_circle_outline_rounded,
+                        ),
+                  if (_offerSettings)
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(deviceLocationProvider).openSettings(),
+                      child: const Text('Open settings'),
+                    ),
+                ],
+                Gaps.xl,
                 TextFormField(
                   controller: _nicknameCtrl,
                   textCapitalization: TextCapitalization.words,
@@ -205,11 +325,13 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _areaCtrl,
-                        textCapitalization: TextCapitalization.words,
+                        readOnly: true,
+                        onTap: _pickArea,
                         decoration: InputDecoration(
                           errorText: _fieldErrors['area'],
                           labelText: 'Area',
-                          hintText: 'e.g. East Legon',
+                          hintText: 'Choose',
+                          suffixIcon: const Icon(Icons.expand_more_rounded),
                         ),
                         validator: (v) => Validators.notEmpty(v, label: 'Area'),
                       ),

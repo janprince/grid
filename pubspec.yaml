@@ -13,6 +13,7 @@ dependencies:
   flutter_native_contact_picker: ^0.0.13
   flutter_riverpod: ^3.3.2
   flutter_secure_storage: ^9.2.4
+  geolocator: ^14.0.2
   go_router: ^17.3.0
   intl: ^0.20.3
   shared_preferences: ^2.5.5
@@ -32,6 +33,7 @@ flutter:
     - assets/images/services/icons/
     - assets/images/services/3d/
     - assets/images/billers/
+    - assets/images/pay_shortcuts/
 
   # Public Sans is bundled rather than fetched at runtime: it is a
   # civic-infrastructure typeface for a civic-infrastructure app, and the
