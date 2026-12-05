@@ -81,20 +81,6 @@ class ProfileScreen extends ConsumerWidget {
                           label: 'Notifications',
                           onTap: () => context.push(Routes.notifications),
                         ),
-                        MenuRow(
-                          icon: Icons.group_add_outlined,
-                          label: 'Invite family',
-                          value: 'Soon',
-                          onTap: () =>
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Family & shared-home access arrives in '
-                                    'a later release',
-                                  ),
-                                ),
-                              ),
-                        ),
                       ],
                     ),
                     const SectionHeader(
@@ -123,6 +109,12 @@ class ProfileScreen extends ConsumerWidget {
                           label: 'Log out',
                           danger: true,
                           onTap: () => _logout(context, ref),
+                        ),
+                        MenuRow(
+                          icon: Icons.person_remove_outlined,
+                          label: 'Delete account',
+                          danger: true,
+                          onTap: () => context.push(Routes.deleteAccount),
                         ),
                       ],
                     ),
