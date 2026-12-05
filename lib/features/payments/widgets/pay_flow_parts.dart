@@ -336,6 +336,7 @@ class RecipientChip extends StatelessWidget {
     required this.name,
     required this.number,
     this.network,
+    this.registeredName,
     this.onTap,
   });
 
@@ -343,13 +344,19 @@ class RecipientChip extends StatelessWidget {
   final MobileNetwork? network;
   final String name;
   final String number;
+
+  /// Who the network says the number belongs to, when that differs from
+  /// [name] (a contact or a saved nickname). Shown so a wrong number shows.
+  final String? registeredName;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final shown = type.isPhoneAccount ? Fmt.ghanaPhone(number) : number;
     return Semantics(
-      label: 'Paying $name, $shown',
+      label: registeredName == null
+          ? 'Paying $name, $shown'
+          : 'Paying $name, $shown, registered to $registeredName',
       button: onTap != null,
       excludeSemantics: true,
       child: InkWell(
@@ -382,6 +389,32 @@ class RecipientChip extends StatelessWidget {
                         fontFeatures: AppText.tabularFigures,
                       ),
                     ),
+                    if (registeredName case final registered?) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 14,
+                            color: AppColors.success,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'Registered to $registered',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption.copyWith(
+                                fontSize: 12.5,
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

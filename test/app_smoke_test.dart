@@ -229,6 +229,48 @@ void main() {
     expect(find.text('Back to home'), findsOneWidget);
   });
 
+  testWidgets('a typed airtime number shows who it is registered to', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      await _app(
+        prefs: {
+          'onboarding_done': true,
+          'logged_in': true,
+          'user_name': 'Kwame Mensah',
+          'user_phone': '+233551234567',
+        },
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.text('Pay'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.text('Airtime'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Airtime'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('MTN'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    await tester.enterText(find.byType(TextFormField).first, '0244000111');
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('How much airtime?'), findsOneWidget);
+    // The network's name for the number stands in for "MTN number".
+    expect(find.text('Ama Mensah'), findsOneWidget);
+  });
+
   testWidgets('airtime starts with the network, then the number', (
     tester,
   ) async {
